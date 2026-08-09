@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gookit/color"
@@ -84,7 +85,7 @@ func (s *StateAndModes) DisablePrettyLog() {
 }
 
 type baseState struct {
-	indentWidth         int
+	indentWidth         int32
 	isOptionalLnEnabled bool
 }
 
@@ -240,7 +241,7 @@ func (s *StateAndModes) ContentWidth() int {
 }
 
 func (s *StateAndModes) ServiceWidth() int {
-	return s.prefixWidth() + s.processBordersBlockWidth() + s.tagPartWidth() + s.indentWidth
+	return s.prefixWidth() + s.processBordersBlockWidth() + s.tagPartWidth() + int(atomic.LoadInt32(&s.indentWidth))
 }
 
 func (s *StateAndModes) DoWithIndent(f func()) {
@@ -266,30 +267,35 @@ func (s *StateAndModes) DoWithoutIndent(f func()) {
 }
 
 func (s *StateAndModes) DoErrorWithoutIndent(f func() error) error {
-	savedIndentWidth := s.indentWidth
-	s.indentWidth = 0
+	savedIndentWidth := atomic.SwapInt32(&s.indentWidth, 0)
 	err := f()
-	s.indentWidth = savedIndentWidth
+	atomic.StoreInt32(&s.indentWidth, savedIndentWidth)
 
 	return err
 }
 
 func (s *StateAndModes) IncreaseIndent() {
-	s.indentWidth += 2
+	atomic.AddInt32(&s.indentWidth, 2)
 	s.DisableOptionalLn()
 }
 
 func (s *StateAndModes) DecreaseIndent() {
-	if s.indentWidth == 0 {
-		return
+	for {
+		indentWidth := atomic.LoadInt32(&s.indentWidth)
+		if indentWidth == 0 {
+			return
+		}
+
+		if atomic.CompareAndSwapInt32(&s.indentWidth, indentWidth, indentWidth-2) {
+			break
+		}
 	}
 
-	s.indentWidth -= 2
 	s.DisableOptionalLn()
 }
 
 func (s *StateAndModes) ResetIndent() {
-	s.indentWidth = 0
+	atomic.StoreInt32(&s.indentWidth, 0)
 }
 
 func (s *StateAndModes) decorateByDoErrorWithIndent(f func() error) func() error {
@@ -639,6 +645,18 @@ func (s *StateAndModes) clone() *StateAndModes {
 }
 
 func (s *copyable) clone() copyable {
-	sClone := *s
+	sClone := copyable{
+		width: s.width,
+		modes: s.modes,
+		baseState: baseState{
+			isOptionalLnEnabled: s.isOptionalLnEnabled,
+		},
+		State:        s.State,
+		cursorState:  s.cursorState,
+		processState: s.processState,
+		tagState:     s.tagState,
+		prefixState:  s.prefixState,
+	}
+	sClone.indentWidth = atomic.LoadInt32(&s.indentWidth)
 	return sClone
 }

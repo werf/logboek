@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"sync/atomic"
 
 	"github.com/gookit/color"
 	"golang.org/x/crypto/ssh/terminal"
@@ -162,7 +163,7 @@ func (s *Stream) processDefault() string {
 
 	if s.isCursorOnNewLine {
 		result += s.processService()
-		result += strings.Repeat(" ", s.indentWidth)
+		result += strings.Repeat(" ", int(atomic.LoadInt32(&s.indentWidth)))
 
 		s.isCursorOnNewLine = false
 	}
