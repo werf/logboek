@@ -99,18 +99,18 @@ func (s *Stream) FormatAndLogF(style color.Style, cacheIncompleteLine bool, form
 		for len(msgRunes) >= chunkSize {
 			var chunk []rune
 			chunk, msgRunes = msgRunes[:chunkSize], msgRunes[chunkSize:]
-			s.processAndLogF(fitter.FitText(string(chunk), &s.StateAndModes.State, s.ContentWidth(), true, true))
+			s.processAndLogF("%s", fitter.FitText(string(chunk), &s.StateAndModes.State, s.ContentWidth(), true, true))
 		}
 
-		s.processAndLogF(fitter.FitText(string(msgRunes), &s.StateAndModes.State, s.ContentWidth(), true, cacheIncompleteLine))
+		s.processAndLogF("%s", fitter.FitText(string(msgRunes), &s.StateAndModes.State, s.ContentWidth(), true, cacheIncompleteLine))
 	} else {
-		s.processAndLogF(msg)
+		s.processAndLogF("%s", msg)
 	}
 
 }
 
 func (s *Stream) processAndLogLn(a ...interface{}) {
-	s.processAndLogF(fmt.Sprintln(a...))
+	s.processAndLogF("%s", fmt.Sprintln(a...))
 }
 
 func (s *Stream) processAndLogF(format string, a ...interface{}) {
@@ -189,7 +189,7 @@ func (s *Stream) Write(data []byte) (int, error) {
 }
 
 func (s *Stream) applyOptionalLn() {
-	_, _ = s.logFBase(s.processOptionalLn())
+	_, _ = s.logFBase("%s", s.processOptionalLn())
 }
 
 func (s *Stream) Reset() {
