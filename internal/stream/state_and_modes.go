@@ -419,7 +419,7 @@ func (s *StateAndModes) withoutLastProcessBorder(f func() error) error {
 
 func (s *StateAndModes) appendProcessBorder(colorlessValue string, style color.Style) {
 	s.processesBorderValues = append(s.processesBorderValues, colorlessValue)
-	s.processesBorderFormattedValues = append(s.processesBorderFormattedValues, s.FormatWithStyle(style, colorlessValue))
+	s.processesBorderFormattedValues = append(s.processesBorderFormattedValues, s.FormatWithStyle(style, "%s", colorlessValue))
 }
 
 func (s *StateAndModes) popProcessBorder() {
@@ -503,7 +503,7 @@ func (s *StateAndModes) formattedTag() string {
 	}
 
 	return strings.Join([]string{
-		s.FormatWithStyle(s.tagStyle, s.tagValue),
+		s.FormatWithStyle(s.tagStyle, "%s", s.tagValue),
 		strings.Repeat(" ", tagIndentWidth),
 	}, "")
 }
@@ -580,7 +580,7 @@ func (s *StateAndModes) formattedPrefix() string {
 		return ""
 	}
 
-	return s.FormatWithStyle(s.prefixStyle, s.preparePrefixValue())
+	return s.FormatWithStyle(s.prefixStyle, "%s", s.preparePrefixValue())
 }
 
 func (s *StateAndModes) preparePrefixValue() string {

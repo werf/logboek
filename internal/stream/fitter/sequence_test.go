@@ -89,7 +89,7 @@ func TestSequence_Append(t *testing.T) {
 func assertPanic(t *testing.T, msg string, f func()) {
 	defer func() {
 		if r := recover(); r == nil {
-			t.Errorf(msg)
+			t.Error(msg)
 		}
 	}()
 
