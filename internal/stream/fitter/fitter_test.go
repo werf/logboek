@@ -83,6 +83,18 @@ func TestFitText_sentence(t *testing.T) {
 	})
 }
 
+func TestFitText_tabs(t *testing.T) {
+	runFitTextTests(t, "%s", false, []fitTextTest{
+		{"preserveTabs", "\tfoo\t\tbar", "\tfoo\t\tbar"},
+		{"wrapAtTab", "hello\tworld", "hello\t    \nworld"},
+		{"tabAfterFullLine", "1234567890\tfoo", "1234567890\nfoo"},
+		{"unicodeBeforeTab", "αβγ\tabcdefg", "αβγ\t      \nabcdefg"},
+	})
+	runFitTextTests(t, "%s", true, []fitTextTest{
+		{"markedWrapAtTab", "hello\tworld", "hello\t   ↵\nworld"},
+	})
+}
+
 func TestFitText_word(t *testing.T) {
 	runFitTextTests(t, "withoutMarkedLine_%s", false, []fitTextTest{
 		{

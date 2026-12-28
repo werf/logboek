@@ -80,7 +80,7 @@ func (ws *wrapperState) splitSequenceStack(contentWidth int, markLines bool) str
 	}
 
 	lastSlice := slices[len(slices)-1]
-	if strings.HasPrefix(lastSlice, " ") {
+	if strings.HasPrefix(lastSlice, " ") || strings.HasPrefix(lastSlice, "\t") {
 		lastSlice = lastSlice[1:]
 	}
 
@@ -203,8 +203,8 @@ func runFitterWrapper(r rune, s *State, contentWidth int, markWrappedLine bool) 
 		carriage := string(r)
 		result += s.wrapperState.Apply(contentWidth, markWrappedLine)
 		result += carriage
-	case " ":
-		s.wrapperState.sequenceStack.WritePlainData(" ")
+	case " ", "\t":
+		s.wrapperState.sequenceStack.WritePlainData(string(r))
 	default:
 		s.wrapperState.sequenceStack.WriteData(string(r))
 	}
